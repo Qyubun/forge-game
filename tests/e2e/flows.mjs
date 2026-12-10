@@ -107,4 +107,66 @@ async function anvilFlow({ page, G, check, wait, scene, OUT }) {
   check(await G(() => window.__game.debug.forging().hits) === 1, 'rapid taps count as one hit');
 }
 
-export const flows = [mineFlow, furnaceFlow, alloyFlow, anvilFlow];
+const sword = (o = {}) => ({ kind: 'item', typeId: 'sword', material: 'iron', purity: 1, quality: 2, hardness: 6, weight: 5, element: null, value: 30, ...o });
+async function closeModal(page) {
+  if (await page.evaluate(() => !document.getElementById('modal').hidden)) { await page.locator('#modal button').last().click(); await page.waitForTimeout(400); }
+}
+
+async function shopFlow({ page, G, check, wait, scene, OUT }) {
+  await G(() => window.__game.debug.setState({ money: 1000 }));
+  const uid = await G(s => window.__game.debug.addStore(s), sword());
+  await G(() => window.__game.goto('shop'));
+  await wait(1300);
+  check(await scene() === 'shop', 'nav to shop');
+  await page.screenshot({ path: OUT + 'shop.png' });
+  await page.locator(`#panel [data-uid="${uid}"]`).click();
+  await G(() => { const b = [...document.querySelectorAll('#panel button')].find(x => x.textContent.startsWith('売る')); for (let i = 0; i < 3; i++) b.click(); });
+  await wait(500);
+  check(await G(() => window.__game.getState().money) === 1030, 'selling pays exactly once');
+
+  const uid2 = await G(s => window.__game.debug.addStore(s), sword());
+  await G(() => { window.__game.debug.setState({ orders: [{ id: 999, typeId: 'sword', minHardness: 1, reward: 200, rep: 5, deadlineDay: 10 }] }); window.__game.debug.refreshPanel(); });
+  await page.locator(`#panel [data-uid="${uid2}"]`).click();
+  await page.locator('#panel button', { hasText: '納める' }).first().click();
+  await wait(500);
+  const st = await G(() => window.__game.getState());
+  check(st.rep === 5 && st.money === 1230, 'delivering pays reward and rep');
+
+  // Rent shortfall with goods → must sell
+  await G(s => { window.__game.debug.setState({ money: 50 }); window.__game.debug.addStore(s); window.__game.debug.refreshPanel(); }, sword({ value: 100 }));
+  await page.locator('#panel button', { hasText: '店を閉める' }).click();
+  await wait(600);
+  check((await G(() => document.getElementById('modal').textContent)).includes('家賃'), 'rent shortfall asks to sell');
+  await closeModal(page);
+  check(await G(() => window.__game.getState().day) === 1, 'day does not advance when rent is short');
+
+  // Nothing left → game over
+  await G(() => { window.__game.debug.setState({ money: 50, store: [], shelf: [] }); window.__game.debug.refreshPanel(); });
+  await page.locator('#panel button', { hasText: '店を閉める' }).click();
+  await wait(800);
+  check((await G(() => document.getElementById('modal').textContent)).includes('閉店'), 'no money and no goods is game over');
+  await page.locator('#modal button', { hasText: '最初から' }).click();
+  await wait(1500);
+  check(await G(() => window.__game.getState().day) === 1 && await G(() => window.__game.getState().money) === 800, 'restart gives a fresh game');
+
+  // Ending
+  await G(() => window.__game.goto('shop'));
+  await wait(1300);
+  await G(() => { window.__game.debug.setState({ rep: 600, money: 5000 }); window.__game.debug.refreshPanel(); });
+  await page.locator('#panel button', { hasText: '店を閉める' }).click();
+  await wait(2500);
+  check((await G(() => document.getElementById('modal').textContent)).includes('王都の名工'), 'reaching top rank shows the ending');
+  await page.screenshot({ path: OUT + 'ending.png' });
+  await closeModal(page);
+  await wait(1500);
+  check(await G(() => window.__game.getState().day) === 2, 'next day starts after closing');
+
+  // Codex opens
+  await page.locator('#top button[title="図鑑"]').click();
+  await wait(400);
+  check((await G(() => document.getElementById('modal').textContent)).includes('図鑑'), 'codex opens');
+  await page.screenshot({ path: OUT + 'codex.png' });
+  await closeModal(page);
+}
+
+export const flows = [mineFlow, furnaceFlow, alloyFlow, anvilFlow, shopFlow];

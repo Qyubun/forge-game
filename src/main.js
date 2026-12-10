@@ -5,6 +5,7 @@ import { createHud, h } from './ui/hud.js';
 import { newState, loadState, saveState, rankOf } from './core/state.js';
 import { RANKS } from './core/data.js';
 import { ensureOrders } from './core/day.js';
+import { codexBody } from './ui/codex.js';
 import { createMineScene } from './scenes/mineScene.js';
 import { createWorkshopScene, createFurnaceScene } from './scenes/furnaceScene.js';
 import { createAlloyScene } from './scenes/alloyScene.js';
@@ -32,6 +33,9 @@ const ctx = {
   debug: {},
 };
 
+ctx.openCodex = () => hud.modal({ title: '📖 図鑑', body: codexBody(state), buttons: ['閉じる'] });
+ctx.restart = () => { state = newState((Math.random() * 2 ** 32) >>> 0); ensureOrders(state); saveState(state); refreshTop(); goto('mine'); };
+
 const scenes = {};
 const register = (name, s) => { scenes[name] = s; };
 register('mine', createMineScene(ctx));
@@ -57,13 +61,13 @@ function refreshNav() {
 
 function refreshTop() {
   const r = RANKS[rankOf(state)];
-  const stat = (label, val) => h('span', { class: 'stat' }, label, ' ', h('b', {}, val));
+  const stat = (label, val) => h('span', { class: 'stat' }, label, h('b', {}, val));
   hud.setTop([
-    stat(`${state.day}日目`, ''),
+    stat('📅', `${state.day}日`),
     stat('💰', state.money.toLocaleString()),
-    stat(r.name, `${state.rep}`),
-    stat('体力', `${state.stamina}`),
-    stat('燃料', `${state.fuel}`),
+    stat('⭐', `${r.name} ${state.rep}`),
+    stat('💪', `${state.stamina}`),
+    stat('🪵', `${state.fuel}`),
     h('span', { class: 'spacer' }),
     hud.btn('📖', () => ctx.openCodex && ctx.openCodex(), { title: '図鑑' }),
     hud.btn(audio.muted ? '🔇' : '🔊', () => { audio.toggleMute(); refreshTop(); }, { title: '音' }),

@@ -27,12 +27,12 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 #boot { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-size: 15px; z-index: 50; transition: opacity .5s; }
 #boot.gone { opacity: 0; pointer-events: none; }
 
-#top { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 10px 4px; font-size: 13px;
+#top { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; overflow-x: auto; padding: 8px 8px 4px; font-size: 12px;
   background: linear-gradient(var(--panel), rgba(28,20,15,0)); }
-.stat { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stat { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px; flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stat b { color: var(--accent-2); font-weight: 700; }
 #top .spacer { flex: 1; }
-.iconbtn { min-width: 44px; min-height: 36px; border-radius: 999px; }
+.iconbtn { min-width: 40px; min-height: 34px; padding: 4px 8px; border-radius: 999px; flex: none; }
 
 #nav { display: flex; gap: 6px; padding: 4px 10px; }
 #nav button { flex: 1; min-height: 40px; font-size: 14px; }

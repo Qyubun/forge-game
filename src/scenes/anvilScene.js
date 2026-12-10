@@ -11,7 +11,7 @@ const RING_MAX = 1.7, RING_MIN = 0.35, RING_TOL = 0.45;
 const HIT_LOCK = 0.25;
 const QUENCH_TOL = 0.15;
 
-function buildShape(typeId, mat) {
+export function buildShape(typeId, mat) {
   const g = new THREE.Group();
   const grip = toon(0x5a3a22);
   if (typeId === 'sword') {
