@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { newState, saveState, loadState, addToStore, removeFromStore, storeCount } from '../src/core/state.js';
+
+function memStorage(initial = {}) {
+  const m = { ...initial };
+  return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, _m: m };
+}
+
+test('new state starts with spec values', () => {
+  const s = newState(1);
+  assert.equal(s.money, 800);
+  assert.equal(s.stamina, 30);
+  assert.equal(s.fuel, 5);
+  assert.equal(s.day, 1);
+  assert.equal(s.version, 1);
+});
+
+test('save then load round-trips', () => {
+  const st = memStorage();
+  const s = newState(5);
+  addToStore(s, { kind: 'ore', metal: 'iron', amount: 2 });
+  assert.equal(saveState(s, st), true);
+  assert.deepEqual(loadState(st), s);
+});
+
+test('corrupt json loads as null', () => {
+  assert.equal(loadState(memStorage({ 'forge-save-v1': '{壊れた' })), null);
+});
+
+test('json without version loads as null', () => {
+  assert.equal(loadState(memStorage({ 'forge-save-v1': JSON.stringify({ money: 3 }) })), null);
+});
+
+test('missing storage loads as null', () => {
+  assert.equal(loadState(undefined), null);
+});
+
+test('saveState returns false when storage throws', () => {
+  const st = { getItem() { throw new Error('x'); }, setItem() { throw new Error('quota'); } };
+  assert.equal(saveState(newState(1), st), false);
+  assert.equal(loadState(st), null);
+});
+
+test('store capacity is enforced and uids are assigned', () => {
+  const s = newState(1);
+  for (let i = 0; i < 10; i++) assert.equal(addToStore(s, { kind: 'ore', metal: 'tin', amount: 1 }), true);
+  assert.equal(addToStore(s, { kind: 'ore', metal: 'tin', amount: 1 }), false);
+  assert.equal(storeCount(s), 10);
+  const uid = s.store[0].uid;
+  assert.equal(removeFromStore(s, uid).uid, uid);
+  assert.equal(removeFromStore(s, uid), null);
+  assert.equal(storeCount(s), 9);
+});

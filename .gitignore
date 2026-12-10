@@ -1,0 +1,3 @@
+node_modules/
+.superpowers/
+tests/e2e/out/
