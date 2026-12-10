@@ -26,7 +26,7 @@ export function makeAlloy(state, uidA, uidB, ratioOfA) {
   let purity = (A.purity + B.purity) / 2;
   if (dull) purity *= 0.6;
   const ingot = { kind: 'ingot', material: found.alloyId, purity, amount: Math.ceil((A.amount + B.amount) / 2), dull };
-  addToStore(state, ingot);
+  addToStore(state, ingot, true);
   const discovered = !dull && !state.codex.materials[found.alloyId];
   if (discovered) state.codex.materials[found.alloyId] = { day: state.day };
   return { ...ingot, discovered };

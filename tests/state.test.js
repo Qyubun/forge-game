@@ -53,3 +53,24 @@ test('store capacity is enforced and uids are assigned', () => {
   assert.equal(removeFromStore(s, uid), null);
   assert.equal(storeCount(s), 9);
 });
+
+test('F2: a parseable save missing fields loads as null', () => {
+  const bad = { ...newState(1) };
+  delete bad.orders;
+  assert.equal(loadState(memStorage({ 'forge-save-v1': JSON.stringify(bad) })), null);
+  assert.equal(loadState(memStorage({ 'forge-save-v1': JSON.stringify({ version: 1, store: [], money: 10 }) })), null);
+});
+
+test('F2: a save with an unknown material loads as null', () => {
+  const s = newState(1);
+  s.store.push({ uid: 1, kind: 'ore', metal: 'unobtainium', amount: 1 });
+  assert.equal(loadState(memStorage({ 'forge-save-v1': JSON.stringify(s) })), null);
+});
+
+test('F2: an older save without rankSeen still loads', () => {
+  const s = newState(1);
+  delete s.rankSeen;
+  const l = loadState(memStorage({ 'forge-save-v1': JSON.stringify(s) }));
+  assert.ok(l);
+  assert.equal(l.rankSeen, 0);
+});

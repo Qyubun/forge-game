@@ -148,7 +148,7 @@ export function createShopScene(ctx) {
     const r = endDay(s);
     if (r.status === 'mustSell') {
       audio.play('fail');
-      await hud.modal({ title: '家賃が足りない', body: `今夜の家賃は <b>${r.rent}G</b>。手持ちは ${s.money}G。<br>何か売ってお金を作ろう。`, buttons: ['わかった'] });
+      await hud.modal({ title: '家賃が足りない', body: `今夜の家賃は <b>${r.rent}G</b>。手持ちは ${s.money}G。<br>${s.store.length || s.shelf.length ? '何か売ってお金を作ろう。' : ''}${r.minePending ? '<br>今日はまだ鉱山に行ける。掘って、作って、売ろう。' : ''}`, buttons: ['わかった'] });
       return;
     }
     if (r.status === 'gameOver') {

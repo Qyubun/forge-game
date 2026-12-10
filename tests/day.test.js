@@ -38,6 +38,7 @@ test('end day with sellable goods but no cash asks to sell and changes nothing',
 test('end day with nothing left is game over', () => {
   const s = newState(1);
   s.money = 50;
+  s.mineDay.done = true;
   assert.equal(endDay(s).status, 'gameOver');
 });
 
@@ -86,4 +87,35 @@ test('ending by rank and by codex', () => {
   assert.equal(checkEnding(t), null);
   for (const ty of Object.keys(ITEM_TYPES)) t.codex.items[`iron:${ty}`] = { day: 1 };
   assert.equal(checkEnding(t), 'codex');
+});
+
+test('F1/F3: endDay first moves a pending haul into storage', () => {
+  const s = newState(1);
+  s.mineDay.haul.push({ kind: 'ore', metal: 'iron', amount: 1 });
+  s.mineDay.done = true;
+  endDay(s);
+  assert.equal(s.store.filter(e => e.kind === 'ore').length, 1);
+});
+
+test('F4: rank gained during the day is announced at night', () => {
+  const s = newState(1);
+  s.rep = RANKS[1].rep; // e.g. from a delivery earlier today
+  const r = endDay(s);
+  assert.ok(r.events.some(e => e.type === 'rankUp' && e.rank === 1));
+  const r2 = endDay(s);
+  assert.ok(!r2.events.some(e => e.type === 'rankUp'));
+});
+
+test('F5: goods worth less than the rent still means sell first, not game over', () => {
+  const s = newState(1);
+  s.money = 50;
+  s.mineDay.done = true;
+  addToStore(s, { kind: 'ore', metal: 'copper', amount: 1 });
+  assert.equal(endDay(s).status, 'mustSell');
+});
+
+test('F5: not having been to the mine yet is not game over', () => {
+  const s = newState(1);
+  s.money = 50;
+  assert.equal(endDay(s).status, 'mustSell');
 });

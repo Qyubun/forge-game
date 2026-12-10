@@ -44,7 +44,7 @@ export function finishItem(state, f, quenchGood) {
     kind: 'item', typeId, material: ingot.material, purity: ingot.purity, quality: f.quality,
     ...itemStats(ingot.material, typeId, ingot.purity, f.quality, ingot.amount || 1, quenchGood),
   };
-  addToStore(state, item);
+  addToStore(state, item, true);
   const key = `${ingot.material}:${typeId}`;
   if (!state.codex.items[key]) state.codex.items[key] = { day: state.day };
   return item;

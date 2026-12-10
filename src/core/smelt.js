@@ -35,6 +35,6 @@ export function smelt(state, oreUid, purity) {
   removeFromStore(state, oreUid);
   state.fuel -= 1;
   const ingot = { kind: 'ingot', material: ore.metal, purity, amount: ore.amount };
-  addToStore(state, ingot);
+  addToStore(state, ingot, true);
   return ingot;
 }

@@ -300,7 +300,16 @@ export function createMineScene(ctx) {
         hud.tip('岩の模様は中身の手がかり。どれが何の印か、掘りながら覚えよう。危険度が上がりすぎる前に引き返すこと。');
       }
     },
-    exit() { hud.tip(null); },
+    exit() {
+      hud.tip(null);
+      // Leaving by a tab counts as heading home: bring today's haul to the workshop.
+      const s = ctx.getState();
+      if (!s.mineDay.done && (s.mineDay.haul.length || s.mineDay.danger > 0)) {
+        const haul = leaveMine(s);
+        if (haul.length) hud.toast(`鉱石 ${haul.length}個を工房へ運んだ`, 'good');
+        ctx.save();
+      }
+    },
     onPointerDown(ev) {
       const hit = world.raycast(ev.clientX, ev.clientY, blocks.filter(b => b.mesh.visible).map(b => b.mesh));
       if (!hit) return;

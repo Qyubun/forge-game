@@ -2,9 +2,9 @@ import { createWorld } from './scenes/world.js';
 import { createAudio } from './fx/audio.js';
 import { createJuice } from './fx/juice.js';
 import { createHud, h } from './ui/hud.js';
-import { newState, loadState, saveState, rankOf } from './core/state.js';
+import { newState, loadState, saveState, rankOf, isValidState } from './core/state.js';
 import { RANKS } from './core/data.js';
-import { ensureOrders } from './core/day.js';
+import { ensureOrders, recoverHaul } from './core/day.js';
 import { codexBody } from './ui/codex.js';
 import { createMineScene } from './scenes/mineScene.js';
 import { createWorkshopScene, createFurnaceScene } from './scenes/furnaceScene.js';
@@ -15,8 +15,9 @@ import { createShopScene } from './scenes/shopScene.js';
 
 const params = new URLSearchParams(location.search);
 const hotData = window.claude?.hot?.data;
-let state = (!params.has('fresh') && ((hotData && hotData.version === 1 && hotData) || loadState())) || newState((Math.random() * 2 ** 32) >>> 0);
+let state = (!params.has('fresh') && ((isValidState(hotData) && hotData) || loadState())) || newState((Math.random() * 2 ** 32) >>> 0);
 try { window.claude?.hot?.snapshot?.(() => state); } catch {}
+if (state.mineDay.done) recoverHaul(state); // e.g. reloaded during a cave-in
 ensureOrders(state);
 
 const canvas = document.getElementById('view');

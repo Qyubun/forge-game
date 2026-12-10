@@ -160,3 +160,12 @@ test('leaveMine moves haul into store', () => {
   assert.equal(s.mineDay.haul.length, 0);
   assert.equal(s.mineDay.done, true);
 });
+
+test('F1: leaveMine never drops ore even when storage is over capacity', () => {
+  const s = newState(15);
+  for (let i = 0; i < 10; i++) s.store.push({ uid: 200 + i, kind: 'ore', metal: 'tin', amount: 1 });
+  s.mineDay.haul.push({ kind: 'ore', metal: 'iron', amount: 1 }, { kind: 'ore', metal: 'gold', amount: 1 });
+  leaveMine(s);
+  assert.equal(s.store.length, 12);
+  assert.equal(s.mineDay.haul.length, 0);
+});

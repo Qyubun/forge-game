@@ -109,7 +109,11 @@ async function anvilFlow({ page, G, check, wait, scene, OUT }) {
 
 const sword = (o = {}) => ({ kind: 'item', typeId: 'sword', material: 'iron', purity: 1, quality: 2, hardness: 6, weight: 5, element: null, value: 30, ...o });
 async function closeModal(page) {
-  if (await page.evaluate(() => !document.getElementById('modal').hidden)) { await page.locator('#modal button').last().click(); await page.waitForTimeout(400); }
+  for (let i = 0; i < 5; i++) {
+    if (!(await page.evaluate(() => !document.getElementById('modal').hidden))) return;
+    await page.locator('#modal button').last().click();
+    await page.waitForTimeout(500);
+  }
 }
 
 async function shopFlow({ page, G, check, wait, scene, OUT }) {
@@ -155,6 +159,9 @@ async function shopFlow({ page, G, check, wait, scene, OUT }) {
   await G(() => { window.__game.debug.setState({ rep: 600, money: 5000 }); window.__game.debug.refreshPanel(); });
   await page.locator('#panel button', { hasText: '店を閉める' }).click();
   await wait(2500);
+  check((await G(() => document.getElementById('modal').textContent)).includes('評判が上がった'), 'rank-up is announced');
+  await page.locator('#modal button').last().click();
+  await wait(600);
   check((await G(() => document.getElementById('modal').textContent)).includes('王都の名工'), 'reaching top rank shows the ending');
   await page.screenshot({ path: OUT + 'ending.png' });
   await closeModal(page);
@@ -169,4 +176,39 @@ async function shopFlow({ page, G, check, wait, scene, OUT }) {
   await closeModal(page);
 }
 
-export const flows = [mineFlow, furnaceFlow, alloyFlow, anvilFlow, shopFlow];
+async function reviewFlow({ page, G, check, wait, scene, OUT }) {
+  // F1: dig, leave through the shop tab, close the day: the ore must be kept
+  await G(() => window.__game.debug.setState({ money: 5000, stamina: 30 }));
+  await G(() => window.__game.goto('mine'));
+  await wait(1200);
+  await G(() => window.__game.debug.regenWall());
+  for (let i = 0; i < 40; i++) {
+    const st = await G(() => window.__game.getState());
+    if (st.mineDay.haul.length > 0 || st.mineDay.done) break;
+    const cell = st.mineDay.wall.cells.find(c => !c.revealed);
+    if (!cell) break;
+    await clickCell(page, G, cell.id);
+  }
+  const before = await G(() => window.__game.getState().store.filter(e => e.kind === 'ore').length);
+  await page.locator('#nav button', { hasText: '店' }).click();
+  await wait(1300);
+  const after = await G(() => window.__game.getState().store.filter(e => e.kind === 'ore').length);
+  check(after > before, 'leaving the mine by tab brings the ore home');
+  await page.locator('#panel button', { hasText: '店を閉める' }).click();
+  await wait(1500);
+  await closeModal(page);
+  check(await G(() => window.__game.getState().store.filter(e => e.kind === 'ore').length) === after, 'ore survives closing the day');
+
+  // F2: a damaged save must not freeze the boot screen
+  const p2 = await page.context().browser().newPage();
+  const errs = [];
+  p2.on('pageerror', e => errs.push(String(e)));
+  await p2.addInitScript(() => { try { localStorage.setItem('forge-save-v1', JSON.stringify({ version: 1, store: [], money: 10 })); } catch {} });
+  await p2.goto(page.url().replace(/\?.*$/, ''));
+  let ok = true;
+  try { await p2.waitForFunction(() => window.__game && window.__game.ready, null, { timeout: 15000 }); } catch { ok = false; }
+  check(ok && errs.length === 0, 'a damaged save starts a new game');
+  await p2.close();
+}
+
+export const flows = [mineFlow, furnaceFlow, alloyFlow, anvilFlow, shopFlow, reviewFlow];

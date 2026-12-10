@@ -97,7 +97,7 @@ export function leaveMine(state) {
   const md = state.mineDay;
   const haul = md.haul.splice(0);
   for (const h of haul) {
-    addToStore(state, h);
+    addToStore(state, h, true);
     if (!state.codex.materials[h.metal]) state.codex.materials[h.metal] = { day: state.day };
   }
   md.done = true;
