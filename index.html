@@ -1,2 +1,24 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><title>鍛冶屋の一打</title></head><body><canvas id="c"></canvas><p>読み込み中…</p></body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>鍛冶屋の一打</title>
+<meta name="description" content="掘って、溶かして、混ぜて、叩く。3Dの鍛冶屋ゲーム。">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <header id="top"></header>
+  <nav id="nav"></nav>
+  <div id="tip" hidden></div>
+  <section id="panel"></section>
+  <div id="toasts"></div>
+</div>
+<div id="modal" hidden></div>
+<div id="boot">炉に火を入れています…</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
