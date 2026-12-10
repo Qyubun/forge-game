@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { CONST } from '../src/core/data.js';
 import { newState, saveState, loadState, addToStore, removeFromStore, storeCount } from '../src/core/state.js';
 
 function memStorage(initial = {}) {
@@ -9,9 +10,9 @@ function memStorage(initial = {}) {
 
 test('new state starts with spec values', () => {
   const s = newState(1);
-  assert.equal(s.money, 800);
-  assert.equal(s.stamina, 30);
-  assert.equal(s.fuel, 5);
+  assert.equal(s.money, CONST.START_MONEY);
+  assert.equal(s.stamina, CONST.STAMINA_MAX);
+  assert.equal(s.fuel, CONST.START_FUEL);
   assert.equal(s.day, 1);
   assert.equal(s.version, 1);
 });

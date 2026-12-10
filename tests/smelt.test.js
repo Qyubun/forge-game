@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFurnace, pump, tickFurnace, purityOf, smelt } from '../src/core/smelt.js';
 import { newState, addToStore } from '../src/core/state.js';
+import { CONST } from '../src/core/data.js';
 
 function run(metal, keepTemp) {
   const f = createFurnace(metal);
@@ -44,7 +45,7 @@ test('smelt turns ore into ingot and uses fuel', () => {
   assert.equal(ingot.material, 'iron');
   assert.equal(ingot.purity, 0.9);
   assert.equal(ingot.amount, 2);
-  assert.equal(s.fuel, 4);
+  assert.equal(s.fuel, CONST.START_FUEL - 1);
   assert.equal(s.store.length, 1);
   assert.equal(s.store[0].kind, 'ingot');
 });

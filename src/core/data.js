@@ -33,11 +33,11 @@ export const ELEMENT_NAMES = { fire: '炎', ice: '氷', thunder: '雷', star: '�
 
 export const RANKS = [
   { rep: 0,   name: '見習い',     depth: 2, rent: 100 },
-  { rep: 30,  name: '町の鍛冶屋', depth: 3, rent: 140 },
-  { rep: 80,  name: '腕利き',     depth: 5, rent: 180 },
-  { rep: 180, name: '親方',       depth: 6, rent: 220 },
-  { rep: 350, name: '名匠',       depth: 8, rent: 260 },
-  { rep: 600, name: '王都の名工', depth: 9, rent: 300 },
+  { rep: 30,  name: '町の鍛冶屋', depth: 3, rent: 150 },
+  { rep: 80,  name: '腕利き',     depth: 5, rent: 220 },
+  { rep: 180, name: '親方',       depth: 6, rent: 300 },
+  { rep: 350, name: '名匠',       depth: 8, rent: 380 },
+  { rep: 600, name: '王都の名工', depth: 9, rent: 450 },
 ];
 
 export const TOOLS = {
@@ -50,18 +50,20 @@ export const CLUES = ['plain', 'redStreak', 'waterSeep', 'glint', 'dull'];
 
 export const CONST = {
   START_MONEY: 800,
-  START_FUEL: 5,
+  START_FUEL: 8,
   FUEL_PRICE: 20,
   STAMINA_MAX: 30,
   SHELF_SLOTS: 6,
   ORDER_SLOTS: 3,
   STAR_IRON_CHANCE: 1 / 50000,
-  DANGER_PER_SWING_PER_LAYER: 0.01,
+  DANGER_PER_SWING_PER_LAYER: 0.006,
   DANGER_SAFE: 0.15,
   CAVEIN_LOSS: 0.5,
   PITY_STEP: 0.1,
   PITY_CAP: 3,
   EMPTY_CHANCE: 0.45,
   RARE_VALUE: 80,
+  ORDER_REP_BASE: 4,
+  ORDER_REP_PER_RANK: 2,
   SAVE_KEY: 'forge-save-v1',
 };

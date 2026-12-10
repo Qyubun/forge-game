@@ -82,7 +82,7 @@ test('buying tools and fuel', () => {
   assert.equal(buyFuel(s, 1), false);
   s.money = 40;
   assert.equal(buyFuel(s, 2), true);
-  assert.equal(s.fuel, 7);
+  assert.equal(s.fuel, CONST.START_FUEL + 2);
 });
 
 test('every generated order is achievable with reachable materials', () => {

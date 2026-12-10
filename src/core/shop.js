@@ -35,7 +35,7 @@ export function generateOrder(state, rng = stateRng(state)) {
   const material = rng.pick(mats);
   const typeId = rng.pick(Object.keys(ITEM_TYPES));
   const exp = itemStats(material, typeId, 0.9, 3, 1, false);
-  const order = { id: state.nextUid++, typeId, reward: Math.max(20, Math.round(exp.value * 2)), rep: 5 + rankOf(state) * 3, deadlineDay: state.day + rng.int(3, 5) };
+  const order = { id: state.nextUid++, typeId, reward: Math.max(20, Math.round(exp.value * 2)), rep: CONST.ORDER_REP_BASE + rankOf(state) * CONST.ORDER_REP_PER_RANK, deadlineDay: state.day + rng.int(3, 5) };
   const m = MATERIALS[material];
   const kinds = ['hard', 'weight'];
   if (m.element) kinds.push('element');

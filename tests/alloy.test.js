@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findAlloy, makeAlloy } from '../src/core/alloy.js';
 import { newState, addToStore } from '../src/core/state.js';
+import { CONST } from '../src/core/data.js';
 
 test('order of metals does not matter', () => {
   assert.deepEqual(findAlloy('tin', 'copper', 0.3), { alloyId: 'bronze', quality: 'good' });
@@ -29,7 +30,7 @@ test('makeAlloy consumes ingots, uses fuel and discovers once', () => {
   assert.equal(r.material, 'bronze');
   assert.equal(r.discovered, true);
   assert.ok(Math.abs(r.purity - 0.9) < 1e-9);
-  assert.equal(s.fuel, 4);
+  assert.equal(s.fuel, CONST.START_FUEL - 1);
   assert.equal(s.store.length, 1);
   assert.ok(s.codex.materials.bronze);
   const [c, d] = twoIngots(s, 'copper', 'tin');

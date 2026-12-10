@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { newState, addToStore } from '../src/core/state.js';
 import { rentFor, liquidValue, endDay, checkEnding, ensureOrders } from '../src/core/day.js';
 import { leaveMine } from '../src/core/mine.js';
-import { ALLOYS, METALS, ITEM_TYPES } from '../src/core/data.js';
+import { ALLOYS, METALS, ITEM_TYPES, RANKS, CONST } from '../src/core/data.js';
 
 test('rent depends on rank', () => {
   const s = newState(1);
-  assert.equal(rentFor(s), 100);
-  s.rep = 30;
-  assert.equal(rentFor(s), 140);
+  assert.equal(rentFor(s), RANKS[0].rent);
+  s.rep = RANKS[1].rep;
+  assert.equal(rentFor(s), RANKS[1].rent);
 });
 
 test('end day pays rent and resets the day', () => {
@@ -18,7 +18,7 @@ test('end day pays rent and resets the day', () => {
   s.mineDay.layer = 2; s.mineDay.done = true;
   const r = endDay(s);
   assert.equal(r.status, 'ok');
-  assert.equal(s.money, 700);
+  assert.equal(s.money, CONST.START_MONEY - RANKS[0].rent);
   assert.equal(s.day, 2);
   assert.equal(s.stamina, 30);
   assert.equal(s.mineDay.layer, 1);

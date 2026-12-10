@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newState } from '../src/core/state.js';
 import { createRng } from '../src/core/rng.js';
-import { METALS } from '../src/core/data.js';
+import { METALS, CONST } from '../src/core/data.js';
 import { generateWall, swing, descend, leaveMine, maxDepth, rollOre } from '../src/core/mine.js';
 import { stubRng } from './helpers.js';
 
@@ -82,7 +82,7 @@ test('full storage blocks swinging without stamina cost', () => {
 
 test('danger below safe line never caves in', () => {
   const s = newState(7);
-  s.mineDay.danger = 0.14;
+  s.mineDay.danger = CONST.DANGER_SAFE - CONST.DANGER_PER_SWING_PER_LAYER;
   const w = wallWith(s, [{ id: 0, hp: 3, content: null, clue: 'plain', revealed: false }]);
   const r = swing(s, w, 0, stubRng([0]));
   assert.equal(r.caveIn, false);
@@ -102,11 +102,11 @@ test('high danger with roll 0 caves in and loses half the haul', () => {
 
 test('warning levels follow danger', () => {
   const s = newState(9);
-  s.mineDay.danger = 0.10;
+  s.mineDay.danger = Math.round((CONST.DANGER_SAFE - CONST.DANGER_PER_SWING_PER_LAYER * 5) * 1e6) / 1e6;
   const w = wallWith(s, [{ id: 0, hp: 9, content: null, clue: 'plain', revealed: false }]);
   s.mineDay.layer = 5; w.layer = 5;
   const r = swing(s, w, 0, stubRng([0.99]));
-  assert.equal(r.warning, 1); // 0.10 + 0.05 = 0.15
+  assert.equal(r.warning, 1); // one layer-5 swing lands exactly on DANGER_SAFE
 });
 
 test('maxDepth is min of rank depth and lamp depth', () => {
