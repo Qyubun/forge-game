@@ -35,4 +35,48 @@ async function mineFlow({ page, G, check, wait, scene, OUT }) {
   check(await scene() === 'workshop', 'leaving goes to workshop');
 }
 
-export const flows = [mineFlow];
+async function furnaceFlow({ page, G, check, wait, scene, OUT }) {
+  await G(() => window.__game.goto('workshop'));
+  await wait(900);
+  const uid = await G(() => window.__game.debug.addStore({ kind: 'ore', metal: 'iron', amount: 2 }));
+  await G(() => window.__game.debug.refreshPanel());
+  await page.locator(`#panel [data-uid="${uid}"]`).click();
+  await page.locator('#panel button', { hasText: '溶かす' }).click();
+  await wait(1000);
+  check(await scene() === 'furnace', 'smelt goes to furnace');
+  const bellows = page.locator('#panel button', { hasText: 'ふいご' });
+  for (let i = 0; i < 80; i++) {
+    const f = await G(() => window.__game.debug.furnace());
+    if (!f || f.done) break;
+    if (f.temp < 62) await bellows.click();
+    else await wait(120);
+  }
+  await page.screenshot({ path: OUT + 'furnace.png' });
+  await wait(1200);
+  const ingot = await G(() => window.__game.getState().store.find(e => e.kind === 'ingot' && e.material === 'iron'));
+  check(ingot && ingot.purity > 0.8, 'smelting gives a good iron ingot (' + (ingot && ingot.purity) + ')');
+}
+
+async function alloyFlow({ page, G, check, wait, scene, OUT }) {
+  const a = await G(() => window.__game.debug.addStore({ kind: 'ingot', material: 'copper', purity: 1, amount: 1 }));
+  const b = await G(() => window.__game.debug.addStore({ kind: 'ingot', material: 'tin', purity: 1, amount: 1 }));
+  await G(() => window.__game.goto('workshop'));
+  await wait(900);
+  await page.locator('#panel button', { hasText: '合金' }).click();
+  await wait(1000);
+  check(await scene() === 'alloy', 'alloy button goes to alloy');
+  await page.locator(`#panel [data-uid="${a}"]`).click();
+  await page.locator(`#panel [data-uid="${b}"]`).click();
+  await wait(300);
+  await G(() => window.__game.debug.pour(0.7, 0.3));
+  await wait(300);
+  await page.screenshot({ path: OUT + 'alloy.png' });
+  await page.locator('#panel button', { hasText: '固める' }).click();
+  await wait(1500);
+  const st = await G(() => window.__game.getState());
+  check(st.store.some(e => e.material === 'bronze'), 'alloy makes bronze');
+  check(!!st.codex.materials.bronze, 'bronze is in the codex');
+  if (await G(() => !document.getElementById('modal').hidden)) await page.locator('#modal button').first().click();
+}
+
+export const flows = [mineFlow, furnaceFlow, alloyFlow];

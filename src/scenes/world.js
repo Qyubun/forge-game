@@ -160,7 +160,7 @@ function buildWorkshop(g) {
   const mouth = box(1.0, 0.7, 0.1, new THREE.MeshBasicMaterial({ color: 0xff6a1a })); mouth.position.set(0, 0.95, 0.81); furnace.add(mouth);
   furnace.position.set(-2.6, 0, -1.0);
   g.add(furnace);
-  const fireLight = new THREE.PointLight(0xff7a2a, 22, 7, 1.5); fireLight.position.set(-2.6, 1.0, 0.2); g.add(fireLight);
+  const fireLight = new THREE.PointLight(0xff7a2a, 7, 7, 1.6); fireLight.position.set(-2.6, 1.0, 0.2); g.add(fireLight);
   g.userData.furnace = furnace; g.userData.fireMouth = mouth; g.userData.fireLight = fireLight;
 
   // Bellows

@@ -6,7 +6,9 @@ import { newState, loadState, saveState, rankOf } from './core/state.js';
 import { RANKS } from './core/data.js';
 import { ensureOrders } from './core/day.js';
 import { createMineScene } from './scenes/mineScene.js';
-import { createWorkshopScene } from './scenes/furnaceScene.js';
+import { createWorkshopScene, createFurnaceScene } from './scenes/furnaceScene.js';
+import { createAlloyScene } from './scenes/alloyScene.js';
+import { addToStore } from './core/state.js';
 import { createShopScene } from './scenes/shopScene.js';
 
 const params = new URLSearchParams(location.search);
@@ -33,6 +35,8 @@ const scenes = {};
 const register = (name, s) => { scenes[name] = s; };
 register('mine', createMineScene(ctx));
 register('workshop', createWorkshopScene(ctx));
+register('furnace', createFurnaceScene(ctx));
+register('alloy', createAlloyScene(ctx));
 register('shop', createShopScene(ctx));
 ctx.register = register;
 
@@ -121,6 +125,8 @@ window.__game = {
   debug: ctx.debug,
 };
 ctx.debug.setState = patch => { Object.assign(state, patch); refreshTop(); };
+ctx.debug.addStore = entry => { addToStore(state, entry); refreshTop(); return entry.uid; };
+ctx.debug.refreshPanel = () => current && current.refreshPanel && current.refreshPanel();
 
 const start = state.mineDay.done ? 'workshop' : 'mine';
 await world.moveTo(start, 0);
