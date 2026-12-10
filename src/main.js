@@ -14,11 +14,19 @@ import { addToStore } from './core/state.js';
 import { createShopScene } from './scenes/shopScene.js';
 
 const params = new URLSearchParams(location.search);
-let state = (!params.has('fresh') && loadState()) || newState((Math.random() * 2 ** 32) >>> 0);
+const hotData = window.claude?.hot?.data;
+let state = (!params.has('fresh') && ((hotData && hotData.version === 1 && hotData) || loadState())) || newState((Math.random() * 2 ** 32) >>> 0);
+try { window.claude?.hot?.snapshot?.(() => state); } catch {}
 ensureOrders(state);
 
 const canvas = document.getElementById('view');
-const world = createWorld(canvas);
+let world;
+try {
+  world = createWorld(canvas);
+} catch (e) {
+  document.getElementById('boot').textContent = 'この端末やブラウザでは3D表示（WebGL）が使えないため、遊べません。別のブラウザで開いてみてください。';
+  throw e;
+}
 const audio = createAudio();
 const juice = createJuice(world);
 const hud = createHud(audio);
