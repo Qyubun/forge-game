@@ -1,4 +1,4 @@
-import { CONST, TOOLS } from './data.js';
+import { CONST, TOOLS, RANKS } from './data.js';
 
 export function newState(seed = Date.now()) {
   return {
@@ -65,4 +65,10 @@ export function loadState(storage = globalThis.localStorage) {
   } catch {
     return null;
   }
+}
+
+export function rankOf(state) {
+  let idx = 0;
+  RANKS.forEach((r, i) => { if (state.rep >= r.rep) idx = i; });
+  return idx;
 }

@@ -25,3 +25,11 @@ export function createRng(seed = 1) {
   };
   return r;
 }
+
+// RNG bound to a JSON-serializable state: every draw advances state.seed.
+export function stateRng(state) {
+  const r = createRng(state.seed);
+  const orig = r.next;
+  r.next = () => { r.seed = state.seed; const v = orig(); state.seed = r.seed; return v; };
+  return r;
+}
