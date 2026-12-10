@@ -8,6 +8,7 @@ import { ensureOrders } from './core/day.js';
 import { createMineScene } from './scenes/mineScene.js';
 import { createWorkshopScene, createFurnaceScene } from './scenes/furnaceScene.js';
 import { createAlloyScene } from './scenes/alloyScene.js';
+import { createAnvilScene } from './scenes/anvilScene.js';
 import { addToStore } from './core/state.js';
 import { createShopScene } from './scenes/shopScene.js';
 
@@ -37,6 +38,7 @@ register('mine', createMineScene(ctx));
 register('workshop', createWorkshopScene(ctx));
 register('furnace', createFurnaceScene(ctx));
 register('alloy', createAlloyScene(ctx));
+register('anvil', createAnvilScene(ctx));
 register('shop', createShopScene(ctx));
 ctx.register = register;
 

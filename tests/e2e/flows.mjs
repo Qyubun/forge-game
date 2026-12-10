@@ -79,4 +79,32 @@ async function alloyFlow({ page, G, check, wait, scene, OUT }) {
   if (await G(() => !document.getElementById('modal').hidden)) await page.locator('#modal button').first().click();
 }
 
-export const flows = [mineFlow, furnaceFlow, alloyFlow];
+async function anvilFlow({ page, G, check, wait, scene, OUT }) {
+  const uid = await G(() => window.__game.debug.addStore({ kind: 'ingot', material: 'iron', purity: 1, amount: 1 }));
+  await G(u => window.__game.goto('anvil', { uid: u }), uid);
+  await wait(1000);
+  check(await scene() === 'anvil', 'goes to anvil');
+  await page.locator('#panel button', { hasText: '剣' }).first().click();
+  await wait(400);
+  for (let i = 0; i < 3; i++) { await G(() => window.__game.debug.perfectHit()); await wait(350); }
+  await page.screenshot({ path: OUT + 'anvil.png' });
+  await page.locator('#panel button', { hasText: '仕上げる' }).click();
+  await wait(1100);
+  await G(() => window.__game.debug.quench(true));
+  await wait(1800);
+  await page.screenshot({ path: OUT + 'quench.png' });
+  const sword = await G(() => window.__game.getState().store.find(e => e.kind === 'item' && e.typeId === 'sword'));
+  check(sword && Math.abs(sword.quality - 3.6) < 1e-6, 'forged sword has quality 3.6 (' + (sword && sword.quality) + ')');
+
+  // Rapid taps only count once while the hit animation runs
+  const uid2 = await G(() => window.__game.debug.addStore({ kind: 'ingot', material: 'iron', purity: 1, amount: 1 }));
+  await G(u => window.__game.goto('anvil', { uid: u }), uid2);
+  await wait(1000);
+  await page.locator('#panel button', { hasText: '剣' }).first().click();
+  await wait(400);
+  await G(() => { const b = [...document.querySelectorAll('#panel button')].find(x => x.textContent.includes('叩く')); for (let i = 0; i < 4; i++) b.click(); });
+  await wait(400);
+  check(await G(() => window.__game.debug.forging().hits) === 1, 'rapid taps count as one hit');
+}
+
+export const flows = [mineFlow, furnaceFlow, alloyFlow, anvilFlow];

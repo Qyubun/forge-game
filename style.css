@@ -76,7 +76,7 @@ button:disabled { opacity: .4; cursor: default; }
 .order.ok { outline: 3px solid var(--good); }
 .orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-bottom: 8px; }
 
-#toasts { position: fixed; left: 0; right: 0; top: 30%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+#toasts { position: fixed; left: 0; right: 0; top: 22%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .toast { background: rgba(20, 12, 8, .9); border: 1px solid var(--line); padding: 8px 16px; border-radius: 999px; font-size: 15px; animation: toast 1.8s forwards; }
 .toast.good { color: var(--accent-2); border-color: var(--accent); }
 .toast.bad { color: var(--bad); }
